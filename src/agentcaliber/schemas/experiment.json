@@ -1,0 +1,316 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:agentcaliber:experiment:1.0",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$"
+    },
+    "version": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4096
+    },
+    "question": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4096
+    },
+    "hypothesis": {
+      "type": "object",
+      "properties": {
+        "primary_metric": {
+          "enum": [
+            "task_success",
+            "quality"
+          ]
+        },
+        "direction": {
+          "enum": [
+            "increase",
+            "decrease"
+          ]
+        }
+      },
+      "required": [
+        "primary_metric",
+        "direction"
+      ],
+      "additionalProperties": false
+    },
+    "tasks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$"
+          },
+          "category": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$"
+          },
+          "input": {
+            "type": "object"
+          },
+          "checks": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "enum": [
+                    "exists",
+                    "sha256",
+                    "equals",
+                    "contains",
+                    "max",
+                    "schema",
+                    "retention",
+                    "set-equals"
+                  ]
+                },
+                "path": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 360,
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9._/-]*$"
+                },
+                "pointer": {
+                  "type": "string",
+                  "maxLength": 400
+                },
+                "expected": {},
+                "id": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$"
+                }
+              },
+              "required": [
+                "id",
+                "kind",
+                "path"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1,
+            "maxItems": 32
+          }
+        },
+        "required": [
+          "id",
+          "category",
+          "input",
+          "checks"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1,
+      "maxItems": 250
+    },
+    "conditions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$"
+          },
+          "role": {
+            "enum": [
+              "baseline",
+              "treatment",
+              "ablation"
+            ]
+          },
+          "adapter": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "enum": [
+                  "reference",
+                  "subprocess",
+                  "skillrouter",
+                  "skillcontract"
+                ]
+              },
+              "mode": {
+                "enum": [
+                  "reference",
+                  "simulated",
+                  "component",
+                  "live"
+                ]
+              },
+              "strategy": {
+                "enum": [
+                  "copy",
+                  "faulty",
+                  "prefix",
+                  "ranked",
+                  "first-match",
+                  "unverified"
+                ]
+              },
+              "argv": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 4096
+                },
+                "minItems": 1,
+                "maxItems": 48
+              },
+              "artifacts": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 360,
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9._/-]*$"
+                },
+                "minItems": 1,
+                "maxItems": 32
+              },
+              "env": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+                },
+                "minItems": 0,
+                "maxItems": 20
+              },
+              "version": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4096
+              },
+              "model": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4096
+              },
+              "skills": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 4096
+                },
+                "minItems": 0,
+                "maxItems": 40
+              }
+            },
+            "required": [
+              "kind",
+              "mode"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "id",
+          "role",
+          "adapter"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 2,
+      "maxItems": 20
+    },
+    "execution": {
+      "type": "object",
+      "properties": {
+        "trials": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "seed": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "timeout_seconds": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 3600
+        },
+        "max_output_bytes": {
+          "type": "integer",
+          "minimum": 128,
+          "maximum": 4194304
+        },
+        "order": {
+          "enum": [
+            "randomized",
+            "counterbalanced"
+          ]
+        },
+        "max_context_bytes": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "trials",
+        "seed",
+        "timeout_seconds",
+        "max_output_bytes",
+        "order"
+      ],
+      "additionalProperties": false
+    },
+    "regression": {
+      "type": "object",
+      "properties": {
+        "max_success_drop": {
+          "type": "number",
+          "minimum": 0
+        },
+        "max_latency_increase_fraction": {
+          "type": "number",
+          "minimum": 0
+        },
+        "min_complete_pairs": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "max_task_drop": {
+          "type": "number",
+          "minimum": 0
+        },
+        "max_category_drop": {
+          "type": "number",
+          "minimum": 0
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "output": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4096
+    }
+  },
+  "required": [
+    "schema_version",
+    "id",
+    "version",
+    "question",
+    "hypothesis",
+    "tasks",
+    "conditions",
+    "execution"
+  ],
+  "additionalProperties": false
+}
