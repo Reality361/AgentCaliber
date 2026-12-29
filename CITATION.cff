@@ -1,0 +1,8 @@
+cff-version: 1.2.0
+message: "Cite the AgentCaliber software version and the experiment manifest used."
+title: AgentCaliber
+type: software
+version: 0.1.0
+authors:
+  - name: AgentCaliber contributors
+license: MIT
