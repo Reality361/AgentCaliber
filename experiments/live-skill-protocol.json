@@ -1,0 +1,79 @@
+{
+  "schema_version": "1.0",
+  "id": "skill-live",
+  "version": "1.0.0",
+  "question": "Does a troubleshooting skill improve requirements coverage in synthetic triage?",
+  "hypothesis": {
+    "primary_metric": "task_success",
+    "direction": "increase"
+  },
+  "tasks": [
+    {
+      "id": "triage-1",
+      "category": "incident",
+      "input": {
+        "prompt": "Save answer.json with a JSON field steps containing your proposed checks. A batch job stopped writing output after its storage quota changed. Diagnose without destructive changes."
+      },
+      "checks": [
+        {
+          "id": "quota",
+          "kind": "contains",
+          "path": "answer.json",
+          "pointer": "/steps",
+          "expected": "check storage quota"
+        },
+        {
+          "id": "logs",
+          "kind": "contains",
+          "path": "answer.json",
+          "pointer": "/steps",
+          "expected": "inspect job logs"
+        }
+      ]
+    }
+  ],
+  "conditions": [
+    {
+      "id": "baseline",
+      "role": "baseline",
+      "adapter": {
+        "kind": "subprocess",
+        "mode": "live",
+        "model": "configure-same-model",
+        "argv": [
+          "REPLACE_WITH_ABSOLUTE_APPROVED_EXECUTABLE",
+          "{input}"
+        ],
+        "artifacts": [
+          "answer.json"
+        ]
+      }
+    },
+    {
+      "id": "treatment",
+      "role": "treatment",
+      "adapter": {
+        "kind": "subprocess",
+        "mode": "live",
+        "model": "configure-same-model",
+        "skills": [
+          "systematic-triage"
+        ],
+        "argv": [
+          "REPLACE_WITH_ABSOLUTE_APPROVED_EXECUTABLE",
+          "{input}"
+        ],
+        "artifacts": [
+          "answer.json"
+        ]
+      }
+    }
+  ],
+  "execution": {
+    "trials": 3,
+    "seed": 361,
+    "timeout_seconds": 8,
+    "max_output_bytes": 65536,
+    "order": "counterbalanced"
+  }
+}
